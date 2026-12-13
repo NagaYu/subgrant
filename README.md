@@ -156,7 +156,7 @@ formats onto it:
 
 | Format | Source | Notes |
 | --- | --- | --- |
-| **UCAN** | UCAN 1.0 delegation chains | `prf` links give the parent relation |
+| **UCAN** | UCAN 0.x-shape delegation payloads (`iss`, `aud`, `exp`, `nbf`, `att[].with/can`, `prf` as an index) | `prf` links give the parent relation; UCAN 1.0 (`ucan/dlg@1.0.0`) is not read |
 | **RFC 8693** | token-exchange `act` chains | the `act` chain *is* the delegation chain |
 | **attenu-guard** | Delegation-Token chains (compact JWS) | payloads only; scopes → resources |
 | **descriptor** | framework handoff descriptors | one edge per generation |
@@ -224,6 +224,7 @@ audit/                framework descriptors + frameworks.md
 tests/                pytest suite
 SPEC.md DECISIONS.md  specification + pinned mechanics
 reports/              phase1.md, phase2.md, gate2.md
+AUDIT-SERVICE.md      one-off audit reports: scope, inputs, prices, limits
 ```
 
 ## 9. Limitations (honest, prominent)
@@ -243,10 +244,70 @@ reports/              phase1.md, phase2.md, gate2.md
   mapping (`DECISIONS.md` D-017) that lets the two verifiers be honestly
   compared.
 
-## 10. License & contact
+## 10. One-off audit reports
+
+SubGrant is now available as a **one-off audit** that ends in a written
+report. There is no subscription, no CI integration and no software licence. Full terms:
+[`AUDIT-SERVICE.md`](AUDIT-SERVICE.md).
+
+**What is audited.** Delegation graphs, checked with the verifier described
+above (D1–D8, pinned version), in exactly four input forms:
+
+| Input form | Notes |
+| --- | --- |
+| attenu-guard bundle | token payloads only; signatures are not read |
+| RFC 8693 act-chain | one decoded payload with nested `act` |
+| UCAN 0.x shape | decoded payloads; **UCAN 1.0 is not accepted** (no 1.0 normalizer) |
+| hand-written descriptor | written by us from your agent-framework configuration; included in the price |
+
+Three services use these forms: an audit of delegation data you hold, an audit
+of your agent-framework configuration in the format of §7, and a re-measurement
+of the §7 framework-default audit against current or additional framework
+releases.
+
+**What a report can and cannot tell you.**
+
+- SubGrant is **not an enforcer**. A report finds delegation structures under
+  which authority can widen or escape; it blocks, prevents or contains nothing
+  at runtime. A clean result means the verifier found nothing on the input you
+  supplied, read through the pinned version — not that your system is safe.
+- **D3 is not assessable** on any accepted input form: none of them passes a
+  re-delegation prohibition through to the verifier. D3 is reported as "not
+  assessable on this input", never as clean. The same applies to every other class a given form
+  cannot carry (per-form table in `AUDIT-SERVICE.md`).
+- **D5 is human analysis.** No accepted input form passes a fan-out with caps
+  to the verifier, so any D5 reading is done by hand and labelled as human
+  analysis, never as verifier output.
+- **D8 is presence-only**; no signature is verified.
+- The GATE 2 result in §2 measures **the verifier** on `dgraph/1` documents. It
+  says nothing about your system; what your input can show is bounded by its
+  format.
+- A report is evidence, not certification, and its findings are pinned to the
+  versions and date it records.
+
+**Price.**
+
+| Item | Price |
+| --- | --- |
+| Base audit: one input form **or** one framework | **US$1,500** |
+| Each additional input form or framework | **+US$750** |
+
+For example, two units are US$2,250 and three units are US$3,000. The unit
+count, and therefore the price, is fixed in writing at acceptance, before any
+payment. Payment is **100% in advance** by PayPal invoice in US dollars.
+**Before work starts, you may cancel for any reason for a full refund.** The
+delivery date is stated in the written acceptance; there is no standard
+turnaround.
+
+**How to enquire.** Through the portfolio:
+**https://nagayu-portfolio.nagayu.workers.dev/en**. Please do **not** send
+tokens, traces or configuration material through the contact channel; the
+transfer route is agreed in writing at acceptance.
+
+## 11. License & contact
 
 **All Rights Reserved** — see [`LICENSE`](LICENSE). These Materials are made
 public solely so they can be read and evaluated; no license to use, copy, or
 create derivative works is granted.
 
-Licensing or transfer inquiries: **https://nagayu-portfolio.nagayu.workers.dev/en**
+Licensing, transfer or audit enquiries: **https://nagayu-portfolio.nagayu.workers.dev/en**
