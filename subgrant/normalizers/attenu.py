@@ -27,17 +27,45 @@ Mapping (recorded in DECISIONS D-017):
   * ``iat``/``exp`` -> window (unix seconds; exp null -> unbounded).
   * ``evidence = {"kind":"signature","ref":"attenu:<jti>"}`` (DTs are JWS-signed).
   * purposes/data_classes: common-rule constants; redelegation=true.
+
+Draft -02 additions (recorded in DECISIONS D-028). A chain is read under the -02
+when the document says ``"draft": "02"`` or any token carries ``client_id``:
+  * ``holder`` = ``client_id`` (the Acting Agent). Under the -02 ``sub`` is the
+    Principal, the same on every token, so it no longer names the holder. ``sub``
+    must still be present; it is not represented in the graph.
+  * scopes are classified by the -02 grammar (literal, wildcard, opaque). Literal
+    and wildcard scopes map as above. An opaque scope maps to the literal resource
+    ``opaque:<scope>`` with its dots untouched, so only a byte-identical opaque
+    scope covers it. A scope of none of the three classes is an input error.
+For every chain (the -01 does not define these types):
+  * ``max_lifetime`` / ``max_subtree`` -> caps named ``<key>#max_lifetime`` and
+    ``<key>#max_subtree``, separate from the ``max`` cap on the same key.
+Not represented: ``rank``/``order``, ``min``, ``one_of``, ``prefix``, unknown
+constraint types, ``aud``, ``cnf``, ``par_hash``, a non-root ``del_max_depth``,
+detail ``type`` and unrecognised members.
 """
 
 from __future__ import annotations
 
 import base64
 import json
+import re
 from typing import Any
 
 from ..graph import load_graph
 from ..patterns import PatternError, validate_pattern
 from . import CONST_DATA_CLASSES, CONST_PURPOSES, NormalizeError
+
+
+# -02 Section 4.1 scope grammar, tried in this order (use with ``fullmatch``).
+_SEGMENT = r"[a-z][a-z0-9_-]*"
+_STRUCTURED_SCOPE_RE = re.compile(rf"{_SEGMENT}(?:\.{_SEGMENT})*\.(?:{_SEGMENT}|\*)")
+_OPAQUE_SCOPE_RE = re.compile(r"[\x21\x23-\x29\x2B-\x5B\x5D-\x7E]+")
+_OPAQUE_PREFIX = "opaque:"  # ':' cannot occur in a literal or wildcard scope
+
+# Numeric upper bounds: constraint type -> cap-name suffix. ``max`` keeps the
+# bare key as its cap name (D-017); the cumulative -02 types get their own names.
+_CAP_TYPES = {"max": "", "max_lifetime": "#max_lifetime", "max_subtree": "#max_subtree"}
 
 
 def _b64url_json(segment: str, *, field: str) -> dict:
@@ -60,27 +88,39 @@ def _scope_to_resource(scope: str) -> str:
     return res
 
 
-def _authority_from_payload(payload: dict, *, idx: int):
+def _scope_to_resource_02(scope: str) -> str:
+    if isinstance(scope, str):
+        if _STRUCTURED_SCOPE_RE.fullmatch(scope):
+            return _scope_to_resource(scope)
+        if _OPAQUE_SCOPE_RE.fullmatch(scope):
+            return _OPAQUE_PREFIX + scope
+    raise NormalizeError(f"attenu: scope {scope!r} is not a literal, wildcard or opaque scope")
+
+
+def _authority_from_payload(payload: dict, *, idx: int, draft02: bool):
     details = payload.get("authorization_details", [])
     if not isinstance(details, list):
         raise NormalizeError(f"attenu: token {idx} 'authorization_details' must be an array")
     resources: list[str] = []
     seen: set[str] = set()
-    caps: dict[str, float] = {}
+    caps: dict[tuple[str, str], float] = {}  # (key, constraint type) -> limit
+    to_resource = _scope_to_resource_02 if draft02 else _scope_to_resource
     for d in details:
         if not isinstance(d, dict):
             raise NormalizeError(f"attenu: token {idx} authorization_details entry must be an object")
         for scope in d.get("scopes", []):
-            res = _scope_to_resource(scope)
+            res = to_resource(scope)
             if res not in seen:
                 seen.add(res)
                 resources.append(res)
         for con in d.get("constraints", []):
-            if isinstance(con, dict) and isinstance(con.get("key"), str) and "max" in con:
-                limit = con["max"]
+            if not isinstance(con, dict) or not isinstance(con.get("key"), str):
+                continue
+            for ctype in _CAP_TYPES:
+                limit = con.get(ctype)
                 if isinstance(limit, (int, float)) and not isinstance(limit, bool):
-                    caps[con["key"]] = limit
-    return resources, [{"name": k, "limit": v} for k, v in caps.items()]
+                    caps[(con["key"], ctype)] = limit
+    return resources, [{"name": k + _CAP_TYPES[t], "limit": v} for (k, t), v in caps.items()]
 
 
 def normalize(doc: Any) -> dict:
@@ -103,6 +143,8 @@ def normalize(doc: Any) -> dict:
     if depths != list(range(len(decoded))):
         raise NormalizeError(f"attenu: del_depth sequence must be 0..n-1, got {depths}")
 
+    draft02 = doc.get("draft") == "02" or any("client_id" in p for p in decoded)
+
     nodes: dict[str, dict] = {}
     edges: list[dict] = []
     prev_holder = None
@@ -110,6 +152,9 @@ def normalize(doc: Any) -> dict:
         sub = p.get("sub")
         if not isinstance(sub, str) or not sub:
             raise NormalizeError(f"attenu: token {i} missing non-empty 'sub'")
+        holder = p.get("client_id") if draft02 else sub
+        if not isinstance(holder, str) or not holder:
+            raise NormalizeError(f"attenu: token {i} missing non-empty 'client_id' (draft -02)")
         iat = p.get("iat")
         exp = p.get("exp", None)
         if iat is None:
@@ -118,7 +163,7 @@ def normalize(doc: Any) -> dict:
 
         issued_at = unix_to_ts(iat, field=f"attenu token {i} iat")
         expires_at = None if exp is None else unix_to_ts(exp, field=f"attenu token {i} exp")
-        resources, caps = _authority_from_payload(p, idx=i)
+        resources, caps = _authority_from_payload(p, idx=i, draft02=draft02)
 
         if i == 0:
             iss = p.get("iss")
@@ -132,8 +177,8 @@ def normalize(doc: Any) -> dict:
         else:
             issuer = prev_holder
             depth_budget = None
-        if sub not in nodes:
-            nodes[sub] = {"id": sub, "kind": "agent", "trust_tier": "T2"}
+        if holder not in nodes:
+            nodes[holder] = {"id": holder, "kind": "agent", "trust_tier": "T2"}
 
         caveats = {
             "issued_at": issued_at,
@@ -150,7 +195,7 @@ def normalize(doc: Any) -> dict:
             "id": f"e{i + 1}",
             "parent_edge": None if i == 0 else f"e{i}",
             "issuer": issuer,
-            "holder": sub,
+            "holder": holder,
             "authority": {
                 "tools": [],
                 "actions": [],
@@ -160,7 +205,7 @@ def normalize(doc: Any) -> dict:
             "caveats": caveats,
             "evidence": {"kind": "signature", "ref": f"attenu:{jti}"},
         })
-        prev_holder = sub
+        prev_holder = holder
 
     out = {"schema": "dgraph/1", "nodes": list(nodes.values()), "edges": edges}
     load_graph(out)

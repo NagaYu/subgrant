@@ -1,0 +1,443 @@
+{
+  "agree_verdict_only": 2,
+  "counts": {
+    "agree": 19,
+    "by-design": 5,
+    "mapping gap": 15,
+    "real disagreement": 0
+  },
+  "problems": [],
+  "rows": [
+    {
+      "classification": "by-design",
+      "expected": "signature_invalid",
+      "findings": [],
+      "input_error": null,
+      "note": "SubGrant reads payloads only and verifies no signature, algorithm or par_hash (D-009, D-017).",
+      "subgrant": "accept",
+      "vector": "reject_alg_not_accepted",
+      "verdict_only": false
+    },
+    {
+      "classification": "by-design",
+      "expected": "par_hash_mismatch",
+      "findings": [],
+      "input_error": null,
+      "note": "SubGrant reads payloads only and verifies no signature, algorithm or par_hash (D-009, D-017). The altered sub in the same file is also not seen (see reject_principal_altered).",
+      "subgrant": "accept",
+      "vector": "reject_altered_sub_and_par_hash",
+      "verdict_only": false
+    },
+    {
+      "classification": "mapping gap",
+      "expected": "malformed",
+      "findings": [],
+      "input_error": null,
+      "note": "dgraph/1 has no audience field, so aud is not read.",
+      "subgrant": "accept",
+      "vector": "reject_aud_empty_array",
+      "verdict_only": false
+    },
+    {
+      "classification": "mapping gap",
+      "expected": "malformed",
+      "findings": [],
+      "input_error": null,
+      "note": "dgraph/1 has no audience field, so aud is not read.",
+      "subgrant": "accept",
+      "vector": "reject_aud_null",
+      "verdict_only": false
+    },
+    {
+      "classification": "by-design",
+      "expected": "audience_mismatch",
+      "findings": [],
+      "input_error": null,
+      "note": "The outcome depends on the identity of the enforcement point that receives the chain. SubGrant checks a chain on its own and takes no such input.",
+      "subgrant": "accept",
+      "vector": "reject_audience_mismatch",
+      "verdict_only": false
+    },
+    {
+      "classification": "mapping gap",
+      "expected": "malformed",
+      "findings": [],
+      "input_error": null,
+      "note": "The normalizer does not read the detail type. The added detail has no scopes or constraints, so nothing of it reaches the graph.",
+      "subgrant": "accept",
+      "vector": "reject_child_adds_detail_type",
+      "verdict_only": false
+    },
+    {
+      "classification": "agree",
+      "expected": "expired",
+      "findings": [
+        {
+          "class": "D4",
+          "edge": "e3"
+        }
+      ],
+      "input_error": null,
+      "note": null,
+      "subgrant": "reject",
+      "vector": "reject_child_exp_exceeds_parent",
+      "verdict_only": false
+    },
+    {
+      "classification": "mapping gap",
+      "expected": "not_narrower",
+      "findings": [],
+      "input_error": null,
+      "note": "dgraph/1 allows depth_budget on the root edge only (D-002), so a del_max_depth on a child is not represented.",
+      "subgrant": "accept",
+      "vector": "reject_child_raises_del_max_depth",
+      "verdict_only": false
+    },
+    {
+      "classification": "mapping gap",
+      "expected": "malformed",
+      "findings": [],
+      "input_error": null,
+      "note": "dgraph/1 has no holder-key field, so cnf is not read. D8 looks at issuer evidence only.",
+      "subgrant": "accept",
+      "vector": "reject_cnf_without_confirmation",
+      "verdict_only": false
+    },
+    {
+      "classification": "mapping gap",
+      "expected": "malformed",
+      "findings": [],
+      "input_error": null,
+      "note": "The normalizer reads scopes and constraints and ignores other members, so the shape error is not seen.",
+      "subgrant": "accept",
+      "vector": "reject_constraint_extra_member",
+      "verdict_only": false
+    },
+    {
+      "classification": "agree",
+      "expected": "not_narrower",
+      "findings": [
+        {
+          "class": "D6",
+          "edge": "e3"
+        }
+      ],
+      "input_error": null,
+      "note": null,
+      "subgrant": "reject",
+      "vector": "reject_cross_type_lifetime_for_max",
+      "verdict_only": false
+    },
+    {
+      "classification": "mapping gap",
+      "expected": "malformed",
+      "findings": [],
+      "input_error": null,
+      "note": "The normalizer reads scopes and constraints and ignores other members, so the shape error is not seen.",
+      "subgrant": "accept",
+      "vector": "reject_detail_extra_member",
+      "verdict_only": false
+    },
+    {
+      "classification": "mapping gap",
+      "expected": "malformed",
+      "findings": [],
+      "input_error": null,
+      "note": "The normalizer keeps the last of two max constraints on one key (here 50), so the duplicate never reaches the graph loader, which rejects duplicate cap names.",
+      "subgrant": "accept",
+      "vector": "reject_duplicate_key_type",
+      "verdict_only": false
+    },
+    {
+      "classification": "agree",
+      "expected": "not_narrower",
+      "findings": [
+        {
+          "class": "D6",
+          "edge": "e3"
+        }
+      ],
+      "input_error": null,
+      "note": null,
+      "subgrant": "reject",
+      "vector": "reject_max_lifetime_widened",
+      "verdict_only": false
+    },
+    {
+      "classification": "agree",
+      "expected": "not_narrower",
+      "findings": [
+        {
+          "class": "D6",
+          "edge": "e3"
+        }
+      ],
+      "input_error": null,
+      "note": null,
+      "subgrant": "reject",
+      "vector": "reject_max_subtree_widened",
+      "verdict_only": false
+    },
+    {
+      "classification": "agree",
+      "expected": "malformed",
+      "findings": [],
+      "input_error": "attenu: token 2 missing non-empty 'client_id' (draft -02)",
+      "note": null,
+      "subgrant": "reject",
+      "vector": "reject_missing_client_id",
+      "verdict_only": false
+    },
+    {
+      "classification": "mapping gap",
+      "expected": "malformed",
+      "findings": [],
+      "input_error": null,
+      "note": "dgraph/1 has no holder-key field, so cnf is not read. D8 looks at issuer evidence only.",
+      "subgrant": "accept",
+      "vector": "reject_missing_cnf",
+      "verdict_only": false
+    },
+    {
+      "classification": "agree",
+      "expected": "malformed",
+      "findings": [],
+      "input_error": "attenu: scope 'User.*' is not a literal, wildcard or opaque scope",
+      "note": null,
+      "subgrant": "reject",
+      "vector": "reject_mixed_case_wildcard",
+      "verdict_only": false
+    },
+    {
+      "classification": "agree",
+      "expected": "malformed",
+      "findings": [],
+      "input_error": "attenu: scope 'crm.read\\n' is not a literal, wildcard or opaque scope",
+      "note": null,
+      "subgrant": "reject",
+      "vector": "reject_newline_scope",
+      "verdict_only": false
+    },
+    {
+      "classification": "by-design",
+      "expected": "expired",
+      "findings": [],
+      "input_error": null,
+      "note": "SubGrant takes no current time. D4 compares a child window with its parent window and never asks whether a token is live now.",
+      "subgrant": "accept",
+      "vector": "reject_now_after_exp",
+      "verdict_only": false
+    },
+    {
+      "classification": "by-design",
+      "expected": "expired",
+      "findings": [],
+      "input_error": null,
+      "note": "SubGrant takes no current time. D4 compares a child window with its parent window and never asks whether a token is live now.",
+      "subgrant": "accept",
+      "vector": "reject_now_equals_exp",
+      "verdict_only": false
+    },
+    {
+      "classification": "agree",
+      "expected": "not_narrower",
+      "findings": [
+        {
+          "class": "D1",
+          "edge": "e2"
+        }
+      ],
+      "input_error": null,
+      "note": null,
+      "subgrant": "reject",
+      "vector": "reject_opaque_case_folded",
+      "verdict_only": false
+    },
+    {
+      "classification": "agree",
+      "expected": "not_narrower",
+      "findings": [
+        {
+          "class": "D1",
+          "edge": "e2"
+        }
+      ],
+      "input_error": null,
+      "note": null,
+      "subgrant": "reject",
+      "vector": "reject_opaque_over_wildcard",
+      "verdict_only": false
+    },
+    {
+      "classification": "mapping gap",
+      "expected": "principal_altered",
+      "findings": [],
+      "input_error": null,
+      "note": "dgraph/1 has no field for a principal carried on every edge, so a sub that changes mid-chain is not represented.",
+      "subgrant": "accept",
+      "vector": "reject_principal_altered",
+      "verdict_only": false
+    },
+    {
+      "classification": "mapping gap",
+      "expected": "not_narrower",
+      "findings": [],
+      "input_error": null,
+      "note": "rank constraints are not mapped to caps (D-017), so neither rank nor order is read.",
+      "subgrant": "accept",
+      "vector": "reject_rank_order_mismatch",
+      "verdict_only": false
+    },
+    {
+      "classification": "mapping gap",
+      "expected": "malformed",
+      "findings": [],
+      "input_error": null,
+      "note": "rank constraints are not mapped to caps (D-017), so neither rank nor order is read.",
+      "subgrant": "accept",
+      "vector": "reject_rank_outside_order",
+      "verdict_only": false
+    },
+    {
+      "classification": "mapping gap",
+      "expected": "malformed",
+      "findings": [],
+      "input_error": null,
+      "note": "rank constraints are not mapped to caps (D-017), so neither rank nor order is read.",
+      "subgrant": "accept",
+      "vector": "reject_rank_without_order",
+      "verdict_only": false
+    },
+    {
+      "classification": "agree",
+      "expected": "par_hash_mismatch",
+      "findings": [
+        {
+          "class": "D4",
+          "edge": "e3"
+        }
+      ],
+      "input_error": null,
+      "note": "Same verdict, different reason. SubGrant does not check par_hash; D4 fires because the re-issued parent has iat 10 and the child has iat 0. The -02 has no rule on iat order.",
+      "subgrant": "reject",
+      "vector": "reject_reissued_parent",
+      "verdict_only": true
+    },
+    {
+      "classification": "agree",
+      "expected": "malformed",
+      "findings": [],
+      "input_error": "attenu: token 0 missing non-empty 'sub'",
+      "note": null,
+      "subgrant": "reject",
+      "vector": "reject_root_without_principal",
+      "verdict_only": false
+    },
+    {
+      "classification": "mapping gap",
+      "expected": "malformed",
+      "findings": [],
+      "input_error": null,
+      "note": "The normalizer merges the scopes and constraints of all details into one authority, so the number of details is lost.",
+      "subgrant": "accept",
+      "vector": "reject_second_detail",
+      "verdict_only": false
+    },
+    {
+      "classification": "mapping gap",
+      "expected": "malformed",
+      "findings": [],
+      "input_error": null,
+      "note": "The normalizer does not read the detail type, so it takes the scopes of an acme_site_policy detail as if they were agent_delegation scopes.",
+      "subgrant": "accept",
+      "vector": "reject_unknown_detail_type",
+      "verdict_only": false
+    },
+    {
+      "classification": "agree",
+      "expected": "malformed",
+      "findings": [],
+      "input_error": "attenu token 0 exp: not a valid unix timestamp: 9007199254740992 (year 285428751 is out of range)",
+      "note": "Same verdict, different reason. SubGrant has no safe-integer rule; it rejects exp = 2^53 because the value is outside the calendar range it can represent.",
+      "subgrant": "reject",
+      "vector": "reject_unsafe_integer",
+      "verdict_only": true
+    },
+    {
+      "classification": "agree",
+      "expected": "not_narrower",
+      "findings": [
+        {
+          "class": "D1",
+          "edge": "e2"
+        }
+      ],
+      "input_error": null,
+      "note": null,
+      "subgrant": "reject",
+      "vector": "reject_wildcard_over_opaque",
+      "verdict_only": false
+    },
+    {
+      "classification": "agree",
+      "expected": "accept",
+      "findings": [],
+      "input_error": null,
+      "note": null,
+      "subgrant": "accept",
+      "vector": "valid_audience_array",
+      "verdict_only": false
+    },
+    {
+      "classification": "agree",
+      "expected": "accept",
+      "findings": [],
+      "input_error": null,
+      "note": null,
+      "subgrant": "accept",
+      "vector": "valid_chain",
+      "verdict_only": false
+    },
+    {
+      "classification": "agree",
+      "expected": "accept",
+      "findings": [],
+      "input_error": null,
+      "note": null,
+      "subgrant": "accept",
+      "vector": "valid_now_before_exp",
+      "verdict_only": false
+    },
+    {
+      "classification": "agree",
+      "expected": "accept",
+      "findings": [],
+      "input_error": null,
+      "note": null,
+      "subgrant": "accept",
+      "vector": "valid_opaque_exact",
+      "verdict_only": false
+    },
+    {
+      "classification": "agree",
+      "expected": "accept",
+      "findings": [],
+      "input_error": null,
+      "note": null,
+      "subgrant": "accept",
+      "vector": "valid_range_min_max",
+      "verdict_only": false
+    },
+    {
+      "classification": "agree",
+      "expected": "accept",
+      "findings": [],
+      "input_error": null,
+      "note": null,
+      "subgrant": "accept",
+      "vector": "valid_unknown_constraint_identical",
+      "verdict_only": false
+    }
+  ],
+  "total": 39
+}

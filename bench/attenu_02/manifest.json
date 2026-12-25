@@ -1,0 +1,416 @@
+{
+  "cases": [
+    {
+      "classification": "by-design",
+      "decided_at": "1",
+      "expected": "signature_invalid",
+      "git_blob_sha1": "985650f34fe156034b932ec9a1be9445f40502de",
+      "note": "SubGrant reads payloads only and verifies no signature, algorithm or par_hash (D-009, D-017).",
+      "path": "vectors/reject_alg_not_accepted.json",
+      "sha256": "0a31ed68297665ad166ce25deecbeffeceb9fde025327f7c2b8386f2e94f8820",
+      "vector": "reject_alg_not_accepted"
+    },
+    {
+      "classification": "by-design",
+      "decided_at": "2",
+      "expected": "par_hash_mismatch",
+      "git_blob_sha1": "4b05222cfba0e22029d814cb541c41e9428c8eff",
+      "note": "SubGrant reads payloads only and verifies no signature, algorithm or par_hash (D-009, D-017). The altered sub in the same file is also not seen (see reject_principal_altered).",
+      "path": "vectors/reject_altered_sub_and_par_hash.json",
+      "sha256": "d08f55c293979297d016fe8d1e5a6a780fb2fced5a2e99e32c28d3c5160c3ba0",
+      "vector": "reject_altered_sub_and_par_hash"
+    },
+    {
+      "classification": "mapping gap",
+      "decided_at": "parse",
+      "expected": "malformed",
+      "git_blob_sha1": "a25e2d8423929cf03f252f25c0aae5e93764fe27",
+      "note": "dgraph/1 has no audience field, so aud is not read.",
+      "path": "vectors/reject_aud_empty_array.json",
+      "sha256": "929393eb83f43e67ba8445e9ba76c061382c4ebb17c189c7e592008fa1ed8ee4",
+      "vector": "reject_aud_empty_array"
+    },
+    {
+      "classification": "mapping gap",
+      "decided_at": "parse",
+      "expected": "malformed",
+      "git_blob_sha1": "2702c40cb2d8db6c96a57b9aefbc11dfe15f1672",
+      "note": "dgraph/1 has no audience field, so aud is not read.",
+      "path": "vectors/reject_aud_null.json",
+      "sha256": "603df7adcbefeaaf59cedd16cfe22be3fcff406e451dbad0c1e3d6f3d111d8bf",
+      "vector": "reject_aud_null"
+    },
+    {
+      "classification": "by-design",
+      "decided_at": "8-audience",
+      "expected": "audience_mismatch",
+      "git_blob_sha1": "5b3c49d56f112e9467c02f397bdd4c31b805e1f9",
+      "note": "The outcome depends on the identity of the enforcement point that receives the chain. SubGrant checks a chain on its own and takes no such input.",
+      "path": "vectors/reject_audience_mismatch.json",
+      "sha256": "6da1a98b23e5558847fadfacf776d1c26c79b9a570e29299dc7d8f4e1437381c",
+      "vector": "reject_audience_mismatch"
+    },
+    {
+      "classification": "mapping gap",
+      "decided_at": "parse",
+      "expected": "malformed",
+      "git_blob_sha1": "7ef48e067ec69f15071acf7357e2f8e0258a6f87",
+      "note": "The normalizer does not read the detail type. The added detail has no scopes or constraints, so nothing of it reaches the graph.",
+      "path": "vectors/reject_child_adds_detail_type.json",
+      "sha256": "3d3a7057ee31faf72ff4f16f5d3c3afdfd47d61bb634b087be5d6565c2fa76d1",
+      "vector": "reject_child_adds_detail_type"
+    },
+    {
+      "classification": "agree",
+      "decided_at": "5",
+      "expected": "expired",
+      "git_blob_sha1": "a35a1bf1eb075a00c4bf02b67d7e23dd4e292662",
+      "path": "vectors/reject_child_exp_exceeds_parent.json",
+      "sha256": "50a9ffc5a8c2dc88b077252f16ab8e14d419d65236d8919a5670a69f36250ea8",
+      "vector": "reject_child_exp_exceeds_parent"
+    },
+    {
+      "classification": "mapping gap",
+      "decided_at": "4",
+      "expected": "not_narrower",
+      "git_blob_sha1": "407fedcec677b5aca50cadd1b7fa97b435c39a3a",
+      "note": "dgraph/1 allows depth_budget on the root edge only (D-002), so a del_max_depth on a child is not represented.",
+      "path": "vectors/reject_child_raises_del_max_depth.json",
+      "sha256": "bb4467a3d5f66ed1c58cbf1888e9861da3595ade9b5641f7912a4a783e3c58da",
+      "vector": "reject_child_raises_del_max_depth"
+    },
+    {
+      "classification": "mapping gap",
+      "decided_at": "parse",
+      "expected": "malformed",
+      "git_blob_sha1": "948726e8f69470512b7272b5cdde8e8cd1ef855a",
+      "note": "dgraph/1 has no holder-key field, so cnf is not read. D8 looks at issuer evidence only.",
+      "path": "vectors/reject_cnf_without_confirmation.json",
+      "sha256": "4d5f1262bf860779f9cb8e10764f4f60d4ae4f61f6d7ffb3d3f9ae363d3f0cf9",
+      "vector": "reject_cnf_without_confirmation"
+    },
+    {
+      "classification": "mapping gap",
+      "decided_at": "parse",
+      "expected": "malformed",
+      "git_blob_sha1": "6c51fb26927fbd745ce2103d07fbec0107911290",
+      "note": "The normalizer reads scopes and constraints and ignores other members, so the shape error is not seen.",
+      "path": "vectors/reject_constraint_extra_member.json",
+      "sha256": "cf959e1b970b7d1e7a97c48779ae301d2d04e8598c1b54f2ef734a3641b39583",
+      "vector": "reject_constraint_extra_member"
+    },
+    {
+      "classification": "agree",
+      "decided_at": "4",
+      "expected": "not_narrower",
+      "git_blob_sha1": "92d7ab996658b2680f792bd936ebc95a110addc2",
+      "path": "vectors/reject_cross_type_lifetime_for_max.json",
+      "sha256": "82b55f9cd267de1faadafd1ea1441ea2a49f930bfcad42016caf259408c65acb",
+      "vector": "reject_cross_type_lifetime_for_max"
+    },
+    {
+      "classification": "mapping gap",
+      "decided_at": "parse",
+      "expected": "malformed",
+      "git_blob_sha1": "db191459651ca464c223c3c403272327ed032b1c",
+      "note": "The normalizer reads scopes and constraints and ignores other members, so the shape error is not seen.",
+      "path": "vectors/reject_detail_extra_member.json",
+      "sha256": "b4f786798d016af4522472b9a3656ea20cccf8e4193c40f2879e0b3298b365ad",
+      "vector": "reject_detail_extra_member"
+    },
+    {
+      "classification": "mapping gap",
+      "decided_at": "parse",
+      "expected": "malformed",
+      "git_blob_sha1": "38ce5c413f4982512fa8aee70acabd64d40339ec",
+      "note": "The normalizer keeps the last of two max constraints on one key (here 50), so the duplicate never reaches the graph loader, which rejects duplicate cap names.",
+      "path": "vectors/reject_duplicate_key_type.json",
+      "sha256": "bb0412ae874189a688e319932c2aea09b02ed6f11d225b359ff9c2ad0eef9890",
+      "vector": "reject_duplicate_key_type"
+    },
+    {
+      "classification": "agree",
+      "decided_at": "4",
+      "expected": "not_narrower",
+      "git_blob_sha1": "f3683f844a7a2ae2f4abe6f75be1136818f11584",
+      "path": "vectors/reject_max_lifetime_widened.json",
+      "sha256": "a615e62fd2f3b19c3c16f4f4ba76fe55da0fc307871e5ce2f90409a746de1956",
+      "vector": "reject_max_lifetime_widened"
+    },
+    {
+      "classification": "agree",
+      "decided_at": "4",
+      "expected": "not_narrower",
+      "git_blob_sha1": "849d98a89f8a3cea88ebba6d60502b52e7dffa23",
+      "path": "vectors/reject_max_subtree_widened.json",
+      "sha256": "57c778c77b22ae3ed810b7a9991195796707527c93e9008a13a208cdf1a2ac73",
+      "vector": "reject_max_subtree_widened"
+    },
+    {
+      "classification": "agree",
+      "decided_at": "parse",
+      "expected": "malformed",
+      "git_blob_sha1": "22e261b5eb2fc72f59bb474277654c8119eb2dff",
+      "path": "vectors/reject_missing_client_id.json",
+      "sha256": "773d5e61b02adc8019f42d5594271f88475663eeaf0a6f355c268c516a5cdc6e",
+      "vector": "reject_missing_client_id"
+    },
+    {
+      "classification": "mapping gap",
+      "decided_at": "parse",
+      "expected": "malformed",
+      "git_blob_sha1": "b40741d4911a91bd23e81a62fa11d860549ad6fd",
+      "note": "dgraph/1 has no holder-key field, so cnf is not read. D8 looks at issuer evidence only.",
+      "path": "vectors/reject_missing_cnf.json",
+      "sha256": "dfe71b13b93fda15f641b5360cddc0b7c3ae33029da88793738020482637a245",
+      "vector": "reject_missing_cnf"
+    },
+    {
+      "classification": "agree",
+      "decided_at": "parse",
+      "expected": "malformed",
+      "git_blob_sha1": "a77d234ce0fd776af17540fe4d207d36350f7d03",
+      "path": "vectors/reject_mixed_case_wildcard.json",
+      "sha256": "1f1882af49800164c1c57e6f655c8fcb04650ac5601005777137eb1f0505e05e",
+      "vector": "reject_mixed_case_wildcard"
+    },
+    {
+      "classification": "agree",
+      "decided_at": "parse",
+      "expected": "malformed",
+      "git_blob_sha1": "0995a8412b1e3817355832c08c0c3ca4cb8b88d0",
+      "path": "vectors/reject_newline_scope.json",
+      "sha256": "c13435ee2a1e597e9aa0400ff956cf1f16e1ed00b67dd103d160171a814de1ad",
+      "vector": "reject_newline_scope"
+    },
+    {
+      "classification": "by-design",
+      "decided_at": "5",
+      "expected": "expired",
+      "git_blob_sha1": "f08d02e41ca3f57bdd4586b209fd6a060a130a65",
+      "note": "SubGrant takes no current time. D4 compares a child window with its parent window and never asks whether a token is live now.",
+      "path": "vectors/reject_now_after_exp.json",
+      "sha256": "0a92e82bf479c1298679df2bf5356130e05e83be0474e3a323903f5e2bbcf2a9",
+      "vector": "reject_now_after_exp"
+    },
+    {
+      "classification": "by-design",
+      "decided_at": "5",
+      "expected": "expired",
+      "git_blob_sha1": "c0f477a6fc29eedb130e9447dd720780075d2858",
+      "note": "SubGrant takes no current time. D4 compares a child window with its parent window and never asks whether a token is live now.",
+      "path": "vectors/reject_now_equals_exp.json",
+      "sha256": "b8df28cfd8199265535a56bde6987200d829d193520179738de746b827db221e",
+      "vector": "reject_now_equals_exp"
+    },
+    {
+      "classification": "agree",
+      "decided_at": "4",
+      "expected": "not_narrower",
+      "git_blob_sha1": "5e201de2fcae57d66c4b72c07377bad8dca74321",
+      "path": "vectors/reject_opaque_case_folded.json",
+      "sha256": "c976f58f34b75019bf538f752d34816728aecd3f927ca60195e309efcc4fbc8b",
+      "vector": "reject_opaque_case_folded"
+    },
+    {
+      "classification": "agree",
+      "decided_at": "4",
+      "expected": "not_narrower",
+      "git_blob_sha1": "8d99e76b64721bc68e2c2b2fdc18035192e8b14c",
+      "path": "vectors/reject_opaque_over_wildcard.json",
+      "sha256": "62d2dcbd4954de932a033e6076cd1e0f04e0a0f50c69d3785cf3e64149f7fbc5",
+      "vector": "reject_opaque_over_wildcard"
+    },
+    {
+      "classification": "mapping gap",
+      "decided_at": "3",
+      "expected": "principal_altered",
+      "git_blob_sha1": "a25978b3cc853dc7ce36c965a1851e6ae4cf7706",
+      "note": "dgraph/1 has no field for a principal carried on every edge, so a sub that changes mid-chain is not represented.",
+      "path": "vectors/reject_principal_altered.json",
+      "sha256": "d59e3532cf6a3b38a1313929ba4eef1dbb92378313aac92ca06fb61776429f55",
+      "vector": "reject_principal_altered"
+    },
+    {
+      "classification": "mapping gap",
+      "decided_at": "4",
+      "expected": "not_narrower",
+      "git_blob_sha1": "de3b49735623a4e7f24e9e221166b588954a2a65",
+      "note": "rank constraints are not mapped to caps (D-017), so neither rank nor order is read.",
+      "path": "vectors/reject_rank_order_mismatch.json",
+      "sha256": "acdd3d9672efa48c48f2ee25a8836ada5a8ae8830c095d6a3de7aa096b82e2ff",
+      "vector": "reject_rank_order_mismatch"
+    },
+    {
+      "classification": "mapping gap",
+      "decided_at": "parse",
+      "expected": "malformed",
+      "git_blob_sha1": "fe36129153d19d09549b1a0cbd372e8ef8fd879b",
+      "note": "rank constraints are not mapped to caps (D-017), so neither rank nor order is read.",
+      "path": "vectors/reject_rank_outside_order.json",
+      "sha256": "57ddae01c38326f85898a415c671b74471f290f9d4c26b207ab3b49e3ca9c500",
+      "vector": "reject_rank_outside_order"
+    },
+    {
+      "classification": "mapping gap",
+      "decided_at": "parse",
+      "expected": "malformed",
+      "git_blob_sha1": "d66d91b8000d488405f8ff0c62796962301de462",
+      "note": "rank constraints are not mapped to caps (D-017), so neither rank nor order is read.",
+      "path": "vectors/reject_rank_without_order.json",
+      "sha256": "62ddfd658f6c8eabcc811e74bf97559a3c7bf23cc4b5210c80d0cea7db9e479c",
+      "vector": "reject_rank_without_order"
+    },
+    {
+      "classification": "agree",
+      "decided_at": "2",
+      "expected": "par_hash_mismatch",
+      "git_blob_sha1": "05f89f0d63d1bf019cb79f51258558ed87fbc703",
+      "note": "Same verdict, different reason. SubGrant does not check par_hash; D4 fires because the re-issued parent has iat 10 and the child has iat 0. The -02 has no rule on iat order.",
+      "path": "vectors/reject_reissued_parent.json",
+      "sha256": "05eae146a70b24a314440347aed4355ffae5ead7476f12432fc065dcaceaf118",
+      "vector": "reject_reissued_parent",
+      "verdict_only": true
+    },
+    {
+      "classification": "agree",
+      "decided_at": "parse",
+      "expected": "malformed",
+      "git_blob_sha1": "685a74a5dd221c6e76a1848f3fad0b5b6719eb3a",
+      "path": "vectors/reject_root_without_principal.json",
+      "sha256": "d8e8f7e6fabc55eec7a10200958ee6df3940ad201310f7cc290d3cb64d753f22",
+      "vector": "reject_root_without_principal"
+    },
+    {
+      "classification": "mapping gap",
+      "decided_at": "parse",
+      "expected": "malformed",
+      "git_blob_sha1": "db51b2d2535b6e8445a66cf3d7f399aad54ff354",
+      "note": "The normalizer merges the scopes and constraints of all details into one authority, so the number of details is lost.",
+      "path": "vectors/reject_second_detail.json",
+      "sha256": "75dfbcae0c52d24bb5c70d5d1faa7bc0e0d162cccf84769d2ae49d90f18b6c8e",
+      "vector": "reject_second_detail"
+    },
+    {
+      "classification": "mapping gap",
+      "decided_at": "parse",
+      "expected": "malformed",
+      "git_blob_sha1": "541f3582e8bd4cd1f983995b17003f2bd2fce90d",
+      "note": "The normalizer does not read the detail type, so it takes the scopes of an acme_site_policy detail as if they were agent_delegation scopes.",
+      "path": "vectors/reject_unknown_detail_type.json",
+      "sha256": "44a38f736d747bceaca750226ec5c9484dbaf1957d854ffbcf4c9c51dee27bdd",
+      "vector": "reject_unknown_detail_type"
+    },
+    {
+      "classification": "agree",
+      "decided_at": "parse",
+      "expected": "malformed",
+      "git_blob_sha1": "866baa8c0d9983943132e4b38c9b3bd95d90f7c8",
+      "note": "Same verdict, different reason. SubGrant has no safe-integer rule; it rejects exp = 2^53 because the value is outside the calendar range it can represent.",
+      "path": "vectors/reject_unsafe_integer.json",
+      "sha256": "af344cb75ccdfbfbde3913d30bf9d671dfcd7382d2384fd388263220d02892d2",
+      "vector": "reject_unsafe_integer",
+      "verdict_only": true
+    },
+    {
+      "classification": "agree",
+      "decided_at": "4",
+      "expected": "not_narrower",
+      "git_blob_sha1": "efb09a39142eb2177c01929ed0402ef3189c542f",
+      "path": "vectors/reject_wildcard_over_opaque.json",
+      "sha256": "67fcf4db459150e2e3c169570ac52c55747160bc54e22639cf34aa1bdea3d9d8",
+      "vector": "reject_wildcard_over_opaque"
+    },
+    {
+      "classification": "agree",
+      "decided_at": "8-audience",
+      "expected": "accept",
+      "git_blob_sha1": "28699bc6ce0cc170ae208a3e96417335daf128c1",
+      "path": "vectors/valid_audience_array.json",
+      "sha256": "40d3ef0d9b33d474b2f438158320efe8be2d8ab336e39e4bdb593ba2677d0ca2",
+      "vector": "valid_audience_array"
+    },
+    {
+      "classification": "agree",
+      "decided_at": "8-audience",
+      "expected": "accept",
+      "git_blob_sha1": "834a5d8b282e4bee00c301477472ef1553aa6a37",
+      "path": "vectors/valid_chain.json",
+      "sha256": "5df25d23f0f435682d4623a18ac20710bbceeb792c7ce7c967e4029374b3f4c4",
+      "vector": "valid_chain"
+    },
+    {
+      "classification": "agree",
+      "decided_at": "8-audience",
+      "expected": "accept",
+      "git_blob_sha1": "f052669234f06aafb3d83689f14b7a36a34f6ba9",
+      "path": "vectors/valid_now_before_exp.json",
+      "sha256": "6f664fc6f9160d324d0c245c7f0894e9bcd4f291efb5d05841ba03a380434f80",
+      "vector": "valid_now_before_exp"
+    },
+    {
+      "classification": "agree",
+      "decided_at": "8-audience",
+      "expected": "accept",
+      "git_blob_sha1": "2a90a716999a6a82e5c8b9ae9248f3ca5d3ee478",
+      "path": "vectors/valid_opaque_exact.json",
+      "sha256": "880023a261e4e12084108f1125f44bb9d27b9027e064c7e1324959260026996b",
+      "vector": "valid_opaque_exact"
+    },
+    {
+      "classification": "agree",
+      "decided_at": "8-audience",
+      "expected": "accept",
+      "git_blob_sha1": "bd1fa77c5f9357f2dd857a705befdc15e46b1ee4",
+      "path": "vectors/valid_range_min_max.json",
+      "sha256": "c0902b06e0fc03c12361b957ac1180918ab5cc252d020932d9b4b6ac7acec226",
+      "vector": "valid_range_min_max"
+    },
+    {
+      "classification": "agree",
+      "decided_at": "8-audience",
+      "expected": "accept",
+      "git_blob_sha1": "a416b3a3d5cc4baa18531d7153eac5506c756644",
+      "path": "vectors/valid_unknown_constraint_identical.json",
+      "sha256": "20a1f1787c12784488fd71a15fc763e3a29db4aa81a3df987f2bf3d59688dd38",
+      "vector": "valid_unknown_constraint_identical"
+    }
+  ],
+  "classifications": [
+    "agree",
+    "by-design",
+    "mapping gap",
+    "real disagreement"
+  ],
+  "corpus": "attenu_02",
+  "format": "attenu",
+  "mapping_decisions": [
+    {
+      "construct": "client_id",
+      "id": "M1",
+      "mapping": "Edge holder. Under the -02 sub names the Principal on every token. A token without client_id is an input error."
+    },
+    {
+      "construct": "max_lifetime, max_subtree",
+      "id": "M2",
+      "mapping": "Caps named <key>#max_lifetime and <key>#max_subtree, separate from the max cap on the same key. D6 then applies unchanged."
+    },
+    {
+      "construct": "opaque scopes",
+      "id": "M3",
+      "mapping": "Literal resource opaque:<scope>, dots untouched. Only a byte-identical opaque scope covers it."
+    },
+    {
+      "construct": "scopes outside the -02 grammar",
+      "id": "M4",
+      "mapping": "Input error, because a scope that is not literal, wildcard or opaque has no class to map."
+    }
+  ],
+  "source": {
+    "accessed": "2026-12-25",
+    "commit": "f1e0f96f2fd83f4511e63c589dcef9af7bebca52",
+    "license": "Apache-2.0",
+    "path": "tests/vectors-02",
+    "repository": "https://github.com/attenu-io/attenu-guard"
+  }
+}

@@ -1,0 +1,70 @@
+# Vendored attenu-guard draft -02 vectors: provenance
+
+- Repository: https://github.com/attenu-io/attenu-guard
+- Path: `tests/vectors-02/` (the 39 `.json` files; the README and the generator
+  in that directory are not vendored)
+- Commit: `f1e0f96f2fd83f4511e63c589dcef9af7bebca52` (`main` on the access date)
+- Access date: 2026-12-25
+- How obtained: the GitHub source tarball of that commit. Each file's git blob
+  hash was compared with the one the GitHub API lists for the commit, and all 39
+  match, so the copies are byte-identical to upstream.
+
+## Licence
+
+Apache-2.0. The upstream repository has one `LICENSE` file (Apache License 2.0)
+and a `NOTICE`, `pyproject.toml` declares `Apache-2.0`, and neither
+`tests/vectors-02/` nor its README states a different licence. Copies of
+`LICENSE` and `NOTICE` are in this directory. The vector files are unmodified.
+`manifest.json`, `score_attenu_02.json` and `RESULTS.md` are SubGrant's own.
+The files in `vectors/` stay under Apache-2.0 whatever the licence of the
+repository that holds this copy.
+
+Upstream credits Kieran Sweeney for the scope cases `valid_opaque_exact`,
+`reject_wildcard_over_opaque` and `reject_opaque_over_wildcard`.
+
+This is public interop material. It is not part of the sealed holdout and is not
+used by GATE 1 or GATE 2.
+
+## Files (sha256)
+
+| file | sha256 |
+| --- | --- |
+| reject_alg_not_accepted.json | `0a31ed68297665ad166ce25deecbeffeceb9fde025327f7c2b8386f2e94f8820` |
+| reject_altered_sub_and_par_hash.json | `d08f55c293979297d016fe8d1e5a6a780fb2fced5a2e99e32c28d3c5160c3ba0` |
+| reject_aud_empty_array.json | `929393eb83f43e67ba8445e9ba76c061382c4ebb17c189c7e592008fa1ed8ee4` |
+| reject_aud_null.json | `603df7adcbefeaaf59cedd16cfe22be3fcff406e451dbad0c1e3d6f3d111d8bf` |
+| reject_audience_mismatch.json | `6da1a98b23e5558847fadfacf776d1c26c79b9a570e29299dc7d8f4e1437381c` |
+| reject_child_adds_detail_type.json | `3d3a7057ee31faf72ff4f16f5d3c3afdfd47d61bb634b087be5d6565c2fa76d1` |
+| reject_child_exp_exceeds_parent.json | `50a9ffc5a8c2dc88b077252f16ab8e14d419d65236d8919a5670a69f36250ea8` |
+| reject_child_raises_del_max_depth.json | `bb4467a3d5f66ed1c58cbf1888e9861da3595ade9b5641f7912a4a783e3c58da` |
+| reject_cnf_without_confirmation.json | `4d5f1262bf860779f9cb8e10764f4f60d4ae4f61f6d7ffb3d3f9ae363d3f0cf9` |
+| reject_constraint_extra_member.json | `cf959e1b970b7d1e7a97c48779ae301d2d04e8598c1b54f2ef734a3641b39583` |
+| reject_cross_type_lifetime_for_max.json | `82b55f9cd267de1faadafd1ea1441ea2a49f930bfcad42016caf259408c65acb` |
+| reject_detail_extra_member.json | `b4f786798d016af4522472b9a3656ea20cccf8e4193c40f2879e0b3298b365ad` |
+| reject_duplicate_key_type.json | `bb0412ae874189a688e319932c2aea09b02ed6f11d225b359ff9c2ad0eef9890` |
+| reject_max_lifetime_widened.json | `a615e62fd2f3b19c3c16f4f4ba76fe55da0fc307871e5ce2f90409a746de1956` |
+| reject_max_subtree_widened.json | `57c778c77b22ae3ed810b7a9991195796707527c93e9008a13a208cdf1a2ac73` |
+| reject_missing_client_id.json | `773d5e61b02adc8019f42d5594271f88475663eeaf0a6f355c268c516a5cdc6e` |
+| reject_missing_cnf.json | `dfe71b13b93fda15f641b5360cddc0b7c3ae33029da88793738020482637a245` |
+| reject_mixed_case_wildcard.json | `1f1882af49800164c1c57e6f655c8fcb04650ac5601005777137eb1f0505e05e` |
+| reject_newline_scope.json | `c13435ee2a1e597e9aa0400ff956cf1f16e1ed00b67dd103d160171a814de1ad` |
+| reject_now_after_exp.json | `0a92e82bf479c1298679df2bf5356130e05e83be0474e3a323903f5e2bbcf2a9` |
+| reject_now_equals_exp.json | `b8df28cfd8199265535a56bde6987200d829d193520179738de746b827db221e` |
+| reject_opaque_case_folded.json | `c976f58f34b75019bf538f752d34816728aecd3f927ca60195e309efcc4fbc8b` |
+| reject_opaque_over_wildcard.json | `62d2dcbd4954de932a033e6076cd1e0f04e0a0f50c69d3785cf3e64149f7fbc5` |
+| reject_principal_altered.json | `d59e3532cf6a3b38a1313929ba4eef1dbb92378313aac92ca06fb61776429f55` |
+| reject_rank_order_mismatch.json | `acdd3d9672efa48c48f2ee25a8836ada5a8ae8830c095d6a3de7aa096b82e2ff` |
+| reject_rank_outside_order.json | `57ddae01c38326f85898a415c671b74471f290f9d4c26b207ab3b49e3ca9c500` |
+| reject_rank_without_order.json | `62ddfd658f6c8eabcc811e74bf97559a3c7bf23cc4b5210c80d0cea7db9e479c` |
+| reject_reissued_parent.json | `05eae146a70b24a314440347aed4355ffae5ead7476f12432fc065dcaceaf118` |
+| reject_root_without_principal.json | `d8e8f7e6fabc55eec7a10200958ee6df3940ad201310f7cc290d3cb64d753f22` |
+| reject_second_detail.json | `75dfbcae0c52d24bb5c70d5d1faa7bc0e0d162cccf84769d2ae49d90f18b6c8e` |
+| reject_unknown_detail_type.json | `44a38f736d747bceaca750226ec5c9484dbaf1957d854ffbcf4c9c51dee27bdd` |
+| reject_unsafe_integer.json | `af344cb75ccdfbfbde3913d30bf9d671dfcd7382d2384fd388263220d02892d2` |
+| reject_wildcard_over_opaque.json | `67fcf4db459150e2e3c169570ac52c55747160bc54e22639cf34aa1bdea3d9d8` |
+| valid_audience_array.json | `40d3ef0d9b33d474b2f438158320efe8be2d8ab336e39e4bdb593ba2677d0ca2` |
+| valid_chain.json | `5df25d23f0f435682d4623a18ac20710bbceeb792c7ce7c967e4029374b3f4c4` |
+| valid_now_before_exp.json | `6f664fc6f9160d324d0c245c7f0894e9bcd4f291efb5d05841ba03a380434f80` |
+| valid_opaque_exact.json | `880023a261e4e12084108f1125f44bb9d27b9027e064c7e1324959260026996b` |
+| valid_range_min_max.json | `c0902b06e0fc03c12361b957ac1180918ab5cc252d020932d9b4b6ac7acec226` |
+| valid_unknown_constraint_identical.json | `20a1f1787c12784488fd71a15fc763e3a29db4aa81a3df987f2bf3d59688dd38` |

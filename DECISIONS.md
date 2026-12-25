@@ -218,3 +218,46 @@ only verdict changes are inside the two evasion families (`cap/nan`,
 by construction, without reopening or re-scoring the sealed holdout. Converting
 caps to input errors (exit 2) would instead *remove* findings and change the
 load/verdict contract, breaking that guarantee — so it was rejected.
+
+# Interop decisions (D-028 onward)
+
+## D-028 · attenu-guard draft -02: mapping additions and interop corpus
+On 2026-12-25 the attenu-guard maintainer asked, in attenu-io/attenu-guard issue
+47, to see where SubGrant differs on `tests/vectors-02` (39 files). The files are
+vendored in `bench/attenu_02/` (commit `f1e0f96`, Apache-2.0) and scored by
+`python -m bench.score_attenu_02`.
+
+**Mapping additions** (normalizer only, extending D-017). They apply when the
+document says `"draft": "02"` or any token carries `client_id`, except M2, which
+applies to every chain because the -01 does not define those types. Without
+these fields a chain normalizes as before.
+- **M1 `client_id` → edge holder.** Under the -02 `sub` is the Principal and is
+  the same on every token, so it cannot name the holder. A token without
+  `client_id` is an input error: the edge would have no holder.
+- **M2 `max_lifetime`, `max_subtree` → caps** named `<key>#max_lifetime` and
+  `<key>#max_subtree`. `max` keeps the bare key. The three types on one key stay
+  separate, so D6 checks each on its own.
+- **M3 opaque scope → literal resource `opaque:<scope>`**, dots untouched. With
+  the D-017 translation `drive.Read` became `drive/Read` and fell under
+  `drive/*`, which the -02 does not allow.
+- **M4 a scope in none of the three classes is an input error.** This follows
+  from M3: classifying needs the grammar, and such a scope has no class.
+
+**Not mapped, on purpose.** `rank`/`order` and `min` stay ignored as in D-017.
+`aud`, `cnf`, the Principal and a non-root `del_max_depth` have no field in
+`dgraph/1`. The D1-D8 checks, `graph.py` and `dgraph/1` are unchanged.
+
+**Result:** 19 agree, 5 by-design, 15 mapping gap, 0 real disagreement (14 agree
+before M1-M4). Two of the 19 agree on the verdict only. Rows and reasons:
+`bench/attenu_02/RESULTS.md`.
+
+**Found by this run and not fixed in it:**
+- The normalizer keeps the last of two `max` constraints on one key, so a
+  duplicate never reaches `graph.py`, which rejects duplicate cap names. A second,
+  lower value can hide a widened first one.
+- The normalizer does not read the detail `type`, so it takes authority from a
+  detail of an unknown type.
+- D4 reports a child whose `iat` is earlier than its parent's. The -02 compares
+  only `exp`. `reject_reissued_parent` shows this: D4 fires on the `iat` order
+  while attenu-guard rejects the file for `par_hash`. This is a difference in
+  rules, hidden here because both sides reject.

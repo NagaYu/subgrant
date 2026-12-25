@@ -219,6 +219,7 @@ subgrant/baselines.py B0 naive + B2 UCAN-spec baseline checkers
 packs/                pinned policy pack (delegation-policy-v1)
 schema/               dgraph/1 JSON Schema (machine-readable format definition)
 bench/                generators + scorers; bench/dev/, bench/dev_ext/
+bench/attenu_02/      attenu-guard draft -02 vectors (39, Apache-2.0), results in RESULTS.md
 fixtures/attenu/      vendored attenu-guard interop vectors + PROVENANCE.md
 audit/                framework descriptors + frameworks.md
 tests/                pytest suite
