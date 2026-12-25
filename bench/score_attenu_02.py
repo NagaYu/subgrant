@@ -96,7 +96,7 @@ def to_markdown(result):
         "# SubGrant on the attenu-guard draft -02 vectors",
         "",
         "Written by `python -m bench.score_attenu_02`. Do not edit by hand. Source and",
-        "hashes: `PROVENANCE.md`. Mapping decisions: DECISIONS D-028.",
+        "hashes: `PROVENANCE.md`. Mapping decisions: DECISIONS D-028, D-029.",
         "",
         f"{result['total']} vectors: {c['agree']} agree, {c['by-design']} by-design, "
         f"{c['mapping gap']} mapping gap, {c['real disagreement']} real disagreement.",

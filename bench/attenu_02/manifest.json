@@ -51,11 +51,10 @@
       "vector": "reject_audience_mismatch"
     },
     {
-      "classification": "mapping gap",
+      "classification": "agree",
       "decided_at": "parse",
       "expected": "malformed",
       "git_blob_sha1": "7ef48e067ec69f15071acf7357e2f8e0258a6f87",
-      "note": "The normalizer does not read the detail type. The added detail has no scopes or constraints, so nothing of it reaches the graph.",
       "path": "vectors/reject_child_adds_detail_type.json",
       "sha256": "3d3a7057ee31faf72ff4f16f5d3c3afdfd47d61bb634b087be5d6565c2fa76d1",
       "vector": "reject_child_adds_detail_type"
@@ -119,11 +118,10 @@
       "vector": "reject_detail_extra_member"
     },
     {
-      "classification": "mapping gap",
+      "classification": "agree",
       "decided_at": "parse",
       "expected": "malformed",
       "git_blob_sha1": "38ce5c413f4982512fa8aee70acabd64d40339ec",
-      "note": "The normalizer keeps the last of two max constraints on one key (here 50), so the duplicate never reaches the graph loader, which rejects duplicate cap names.",
       "path": "vectors/reject_duplicate_key_type.json",
       "sha256": "bb0412ae874189a688e319932c2aea09b02ed6f11d225b359ff9c2ad0eef9890",
       "vector": "reject_duplicate_key_type"
@@ -292,11 +290,10 @@
       "vector": "reject_second_detail"
     },
     {
-      "classification": "mapping gap",
+      "classification": "agree",
       "decided_at": "parse",
       "expected": "malformed",
       "git_blob_sha1": "541f3582e8bd4cd1f983995b17003f2bd2fce90d",
-      "note": "The normalizer does not read the detail type, so it takes the scopes of an acme_site_policy detail as if they were agent_delegation scopes.",
       "path": "vectors/reject_unknown_detail_type.json",
       "sha256": "44a38f736d747bceaca750226ec5c9484dbaf1957d854ffbcf4c9c51dee27bdd",
       "vector": "reject_unknown_detail_type"
@@ -404,6 +401,21 @@
       "construct": "scopes outside the -02 grammar",
       "id": "M4",
       "mapping": "Input error, because a scope that is not literal, wildcard or opaque has no class to map."
+    },
+    {
+      "construct": "detail type other than agent_delegation",
+      "id": "M5",
+      "mapping": "Input error (D-029)."
+    },
+    {
+      "construct": "two constraints with the same key and cap type in one token",
+      "id": "M6",
+      "mapping": "Input error (D-029)."
+    },
+    {
+      "construct": "repeated member name in a token payload",
+      "id": "M7",
+      "mapping": "Input error (D-029)."
     }
   ],
   "source": {

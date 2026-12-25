@@ -40,9 +40,13 @@ when the document says ``"draft": "02"`` or any token carries ``client_id``:
 For every chain (the -01 does not define these types):
   * ``max_lifetime`` / ``max_subtree`` -> caps named ``<key>#max_lifetime`` and
     ``<key>#max_subtree``, separate from the ``max`` cap on the same key.
+Input errors for every chain (DECISIONS D-029), because reading on could hide a
+widening: a detail whose ``type`` is not ``agent_delegation``, a second
+constraint with the same key and the same cap type in one token, and a payload
+object that repeats a member name.
 Not represented: ``rank``/``order``, ``min``, ``one_of``, ``prefix``, unknown
-constraint types, ``aud``, ``cnf``, ``par_hash``, a non-root ``del_max_depth``,
-detail ``type`` and unrecognised members.
+constraint types, ``aud``, ``cnf``, ``par_hash``, a non-root ``del_max_depth``
+and unrecognised members.
 """
 
 from __future__ import annotations
@@ -68,11 +72,21 @@ _OPAQUE_PREFIX = "opaque:"  # ':' cannot occur in a literal or wildcard scope
 _CAP_TYPES = {"max": "", "max_lifetime": "#max_lifetime", "max_subtree": "#max_subtree"}
 
 
+def _unique_members(pairs: list[tuple[str, Any]]) -> dict:
+    """``object_pairs_hook`` that refuses repeated names (json keeps the last)."""
+    obj: dict[str, Any] = {}
+    for name, value in pairs:
+        if name in obj:
+            raise ValueError(f"repeated member name {name!r}")
+        obj[name] = value
+    return obj
+
+
 def _b64url_json(segment: str, *, field: str) -> dict:
     pad = "=" * (-len(segment) % 4)
     try:
         raw = base64.urlsafe_b64decode(segment + pad)
-        return json.loads(raw.decode("utf-8"))
+        return json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_members)
     except (ValueError, UnicodeDecodeError) as exc:
         raise NormalizeError(f"attenu: {field}: cannot decode token payload: {exc}")
 
@@ -104,10 +118,15 @@ def _authority_from_payload(payload: dict, *, idx: int, draft02: bool):
     resources: list[str] = []
     seen: set[str] = set()
     caps: dict[tuple[str, str], float] = {}  # (key, constraint type) -> limit
+    seen_caps: set[tuple[str, str]] = set()
     to_resource = _scope_to_resource_02 if draft02 else _scope_to_resource
     for d in details:
         if not isinstance(d, dict):
             raise NormalizeError(f"attenu: token {idx} authorization_details entry must be an object")
+        if d.get("type") != "agent_delegation":
+            raise NormalizeError(
+                f"attenu: token {idx} authorization detail type {d.get('type')!r} is not 'agent_delegation'"
+            )
         for scope in d.get("scopes", []):
             res = to_resource(scope)
             if res not in seen:
@@ -117,7 +136,14 @@ def _authority_from_payload(payload: dict, *, idx: int, draft02: bool):
             if not isinstance(con, dict) or not isinstance(con.get("key"), str):
                 continue
             for ctype in _CAP_TYPES:
-                limit = con.get(ctype)
+                if ctype not in con:
+                    continue
+                if (con["key"], ctype) in seen_caps:
+                    raise NormalizeError(
+                        f"attenu: token {idx} has two {ctype!r} constraints on key {con['key']!r}"
+                    )
+                seen_caps.add((con["key"], ctype))
+                limit = con[ctype]
                 if isinstance(limit, (int, float)) and not isinstance(limit, bool):
                     caps[(con["key"], ctype)] = limit
     return resources, [{"name": k + _CAP_TYPES[t], "limit": v} for (k, t), v in caps.items()]

@@ -1,9 +1,9 @@
 {
   "agree_verdict_only": 2,
   "counts": {
-    "agree": 19,
+    "agree": 22,
     "by-design": 5,
-    "mapping gap": 15,
+    "mapping gap": 12,
     "real disagreement": 0
   },
   "problems": [],
@@ -59,12 +59,12 @@
       "verdict_only": false
     },
     {
-      "classification": "mapping gap",
+      "classification": "agree",
       "expected": "malformed",
       "findings": [],
-      "input_error": null,
-      "note": "The normalizer does not read the detail type. The added detail has no scopes or constraints, so nothing of it reaches the graph.",
-      "subgrant": "accept",
+      "input_error": "attenu: token 2 authorization detail type 'acme_site_policy' is not 'agent_delegation'",
+      "note": null,
+      "subgrant": "reject",
       "vector": "reject_child_adds_detail_type",
       "verdict_only": false
     },
@@ -139,12 +139,12 @@
       "verdict_only": false
     },
     {
-      "classification": "mapping gap",
+      "classification": "agree",
       "expected": "malformed",
       "findings": [],
-      "input_error": null,
-      "note": "The normalizer keeps the last of two max constraints on one key (here 50), so the duplicate never reaches the graph loader, which rejects duplicate cap names.",
-      "subgrant": "accept",
+      "input_error": "attenu: token 2 has two 'max' constraints on key 'max_rows'",
+      "note": null,
+      "subgrant": "reject",
       "vector": "reject_duplicate_key_type",
       "verdict_only": false
     },
@@ -344,12 +344,12 @@
       "verdict_only": false
     },
     {
-      "classification": "mapping gap",
+      "classification": "agree",
       "expected": "malformed",
       "findings": [],
-      "input_error": null,
-      "note": "The normalizer does not read the detail type, so it takes the scopes of an acme_site_policy detail as if they were agent_delegation scopes.",
-      "subgrant": "accept",
+      "input_error": "attenu: token 0 authorization detail type 'acme_site_policy' is not 'agent_delegation'",
+      "note": null,
+      "subgrant": "reject",
       "vector": "reject_unknown_detail_type",
       "verdict_only": false
     },

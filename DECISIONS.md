@@ -251,7 +251,7 @@ these fields a chain normalizes as before.
 before M1-M4). Two of the 19 agree on the verdict only. Rows and reasons:
 `bench/attenu_02/RESULTS.md`.
 
-**Found by this run and not fixed in it:**
+**Found by this run and not fixed in it** (the first two were fixed later, D-029):
 - The normalizer keeps the last of two `max` constraints on one key, so a
   duplicate never reaches `graph.py`, which rejects duplicate cap names. A second,
   lower value can hide a widened first one.
@@ -261,3 +261,35 @@ before M1-M4). Two of the 19 agree on the verdict only. Rows and reasons:
   only `exp`. `reject_reissued_parent` shows this: D4 fires on the `iat` order
   while attenu-guard rejects the file for `par_hash`. This is a difference in
   rules, hidden here because both sides reject.
+
+## D-029 · attenu-guard: duplicate caps and unknown detail types are input errors
+Fixes the two normalizer weaknesses recorded in D-028. Both could make a widened
+chain look clean. The rules apply to -01 and -02 chains.
+- **M5 detail type.** A detail whose `type` is not `agent_delegation` is an input
+  error. Before, its scopes and constraints were read as if it were one. The -02
+  calls such a token malformed. The -01 leaves other types to define their own
+  scope semantics, which SubGrant does not implement.
+- **M6 duplicate cap.** Two constraints with the same key and the same type
+  (`max`, `max_lifetime` or `max_subtree`) in one token are an input error, also
+  when they sit in two details. Before, the last one won. This matches
+  `graph.py`, which already rejects duplicate cap names.
+
+Several `agent_delegation` details without a duplicate cap are still merged, so
+`reject_second_detail` stays a mapping gap. D1-D8, `graph.py` and `dgraph/1` are
+unchanged.
+
+**Result on `bench/attenu_02/`:** 22 agree, 5 by-design, 12 mapping gap, 0 real
+disagreement (19, 5, 15 and 0 under D-028). Changed rows:
+`reject_duplicate_key_type`, `reject_unknown_detail_type`,
+`reject_child_adds_detail_type`.
+
+**M7 repeated member name (added the same day).** A token payload in which any
+JSON object repeats a member name, such as
+`{"key": "k", "max": 1000, "max": 50}`, is an input error at any depth. Before,
+the JSON parser kept the last value and the first one was lost. Both drafts
+require a verifier to reject such a token. No file in `bench/attenu_02/` has this
+shape, so its results do not change.
+
+M7 covers token payloads only. The outer document, `dgraph/1` files and the other
+source formats are still read by a parser that keeps the last of two repeated
+members.
