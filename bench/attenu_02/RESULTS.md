@@ -1,14 +1,20 @@
 # SubGrant on the attenu-guard draft -02 vectors
 
 Written by `python -m bench.score_attenu_02`. Do not edit by hand. Source and
-hashes: `PROVENANCE.md`. Mapping decisions: DECISIONS D-028, D-029.
+hashes: `PROVENANCE.md`. Mapping decisions: DECISIONS D-028, D-029, D-030.
 
-39 vectors: 22 agree, 5 by-design, 12 mapping gap, 0 real disagreement.
-2 of the 22 agreements are on the verdict only (marked "agree, other reason").
+39 vectors: 21 agree, 6 by-design, 12 mapping gap, 0 real disagreement.
+Agreements on the verdict only: 1 of 21 (marked "agree, other reason").
 
 An `accept` row shows only that SubGrant raises no false finding. It does not show that
 SubGrant checks the construct in the file: `aud`, `min`, `rank` and unknown constraint
 types are not read, and there is no current-time check.
+
+`iat` order is not compared (D-030). The draft has no rule on it: `par_hash` commits a
+child to the exact bytes of its parent, comparing `iat` across two issuers would make the
+verdict depend on both clocks, Rule 4 of Section 4.3 compares only `exp`, and step 5
+checks `nbf` and `exp` of every token against the current time. SubGrant itself checks
+neither `par_hash` nor the current time, and does not read `nbf`.
 
 | vector | attenu-guard expected | SubGrant result | classification |
 | --- | --- | --- | --- |
@@ -39,7 +45,7 @@ types are not read, and there is no current-time check.
 | reject_rank_order_mismatch | not_narrower | no findings | mapping gap |
 | reject_rank_outside_order | malformed | no findings | mapping gap |
 | reject_rank_without_order | malformed | no findings | mapping gap |
-| reject_reissued_parent | par_hash_mismatch | D4 on e3 | agree, other reason |
+| reject_reissued_parent | par_hash_mismatch | no findings | by-design |
 | reject_root_without_principal | malformed | input error | agree |
 | reject_second_detail | malformed | no findings | mapping gap |
 | reject_unknown_detail_type | malformed | input error | agree |
@@ -70,6 +76,6 @@ types are not read, and there is no current-time check.
 - **reject_rank_order_mismatch**: rank constraints are not mapped to caps (D-017), so neither rank nor order is read.
 - **reject_rank_outside_order**: rank constraints are not mapped to caps (D-017), so neither rank nor order is read.
 - **reject_rank_without_order**: rank constraints are not mapped to caps (D-017), so neither rank nor order is read.
-- **reject_reissued_parent**: Same verdict, different reason. SubGrant does not check par_hash; D4 fires because the re-issued parent has iat 10 and the child has iat 0. The -02 has no rule on iat order.
+- **reject_reissued_parent**: SubGrant reads payloads only and verifies no signature, algorithm or par_hash (D-009, D-017). The re-issued parent has iat 10 and the child has iat 0. Until D-030 D4 reported that order. The draft has no rule on iat order: par_hash commits the child to the exact bytes of its parent, and comparing iat across two issuers would make the verdict depend on both clocks.
 - **reject_second_detail**: The normalizer merges the scopes and constraints of all details into one authority, so the number of details is lost.
 - **reject_unsafe_integer**: Same verdict, different reason. SubGrant has no safe-integer rule; it rejects exp = 2^53 because the value is outside the calendar range it can represent.

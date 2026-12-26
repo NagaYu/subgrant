@@ -260,15 +260,14 @@
       "vector": "reject_rank_without_order"
     },
     {
-      "classification": "agree",
+      "classification": "by-design",
       "decided_at": "2",
       "expected": "par_hash_mismatch",
       "git_blob_sha1": "05f89f0d63d1bf019cb79f51258558ed87fbc703",
-      "note": "Same verdict, different reason. SubGrant does not check par_hash; D4 fires because the re-issued parent has iat 10 and the child has iat 0. The -02 has no rule on iat order.",
+      "note": "SubGrant reads payloads only and verifies no signature, algorithm or par_hash (D-009, D-017). The re-issued parent has iat 10 and the child has iat 0. Until D-030 D4 reported that order. The draft has no rule on iat order: par_hash commits the child to the exact bytes of its parent, and comparing iat across two issuers would make the verdict depend on both clocks.",
       "path": "vectors/reject_reissued_parent.json",
       "sha256": "05eae146a70b24a314440347aed4355ffae5ead7476f12432fc065dcaceaf118",
-      "vector": "reject_reissued_parent",
-      "verdict_only": true
+      "vector": "reject_reissued_parent"
     },
     {
       "classification": "agree",

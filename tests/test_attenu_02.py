@@ -1,4 +1,4 @@
-"""attenu-guard draft -02 interop corpus and the -02 mapping (DECISIONS D-028)."""
+"""attenu-guard draft -02 interop corpus and the attenu mapping (DECISIONS D-028 to D-030)."""
 
 import base64
 import json
@@ -31,8 +31,8 @@ def test_corpus_scores_as_recorded():
     result = score_attenu_02.score()
     assert result["problems"] == []
     assert result["total"] == 39
-    assert result["counts"] == {"agree": 22, "by-design": 5, "mapping gap": 12, "real disagreement": 0}
-    assert result["agree_verdict_only"] == 2
+    assert result["counts"] == {"agree": 21, "by-design": 6, "mapping gap": 12, "real disagreement": 0}
+    assert result["agree_verdict_only"] == 1
 
 
 def test_recorded_results_are_current():
@@ -41,6 +41,50 @@ def test_recorded_results_are_current():
         assert fh.read() == json.dumps(result, sort_keys=True, indent=2) + "\n"
     with open(score_attenu_02.RESULTS_PATH, encoding="utf-8") as fh:
         assert fh.read() == score_attenu_02.to_markdown(result)
+
+
+def _draft01(*tokens):
+    """The same tokens as a -01 chain: no client_id, the holder is ``sub``."""
+    out = []
+    for i, tok in enumerate(tokens):
+        seg = tok.split(".")[1]
+        payload = json.loads(base64.urlsafe_b64decode(seg + "=" * (-len(seg) % 4)))
+        payload["sub"] = payload.pop("client_id")
+        seg = base64.urlsafe_b64encode(json.dumps(payload).encode()).decode().rstrip("=")
+        out.append(f"h.{seg}.s")
+    return out
+
+
+@pytest.mark.parametrize("as_draft", [lambda *t: list(t), _draft01], ids=["02", "01"])
+def test_iat_order_is_not_flagged_for_delegation_tokens(as_draft):
+    # D-030: the child's iat is earlier than its parent's; only exp is compared.
+    root = _token(0, "a", ["crm.*"], iat=10)
+    assert _findings(*as_draft(root, _token(1, "b", ["crm.read"], iat=0))) == set()
+    late = _token(1, "b", ["crm.read"], iat=0, exp=101)
+    assert _findings(*as_draft(root, late)) == {("D4", "e2")}
+
+
+def test_same_iat_order_is_still_flagged_in_other_formats():
+    def link(iss, aud, nbf, prf):
+        return {"iss": iss, "aud": aud, "nbf": nbf, "exp": 100, "prf": prf,
+                "att": [{"with": "crm/*", "can": "crm.read"}]}
+
+    ucan = {"chain": [link("as", "a", 10, []), link("a", "b", 0, [0])]}
+    graph = normalize("ucan", ucan)
+    assert {(f.cls, f.edge) for f in run_checks(load_graph(graph), PACK)} == {("D4", "e2")}
+
+    # dgraph/1 directly: a Delegation Token graph with the child's issued_at put back.
+    graph = normalize("attenu", {"tokens": [_token(0, "a", ["crm.*"], iat=10),
+                                            _token(1, "b", ["crm.read"], iat=0)]})
+    assert run_checks(load_graph(graph), PACK) == []
+    graph["edges"][1]["caveats"]["issued_at"] = "1970-01-01T00:00:00Z"
+    assert {(f.cls, f.edge) for f in run_checks(load_graph(graph), PACK)} == {("D4", "e2")}
+
+
+@pytest.mark.parametrize("iat", [None, "0", True])
+def test_child_iat_must_still_be_valid(iat):
+    with pytest.raises(NormalizeError, match="iat"):
+        normalize("attenu", {"tokens": [_token(0, "a", ["crm.*"]), _token(1, "b", ["crm.read"], iat=iat)]})
 
 
 def test_client_id_is_the_holder():

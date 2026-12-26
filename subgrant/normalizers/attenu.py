@@ -24,7 +24,10 @@ Mapping (recorded in DECISIONS D-017):
   * ``constraints`` of the numeric ``max`` form -> a cap ``{name:key, limit:max}``;
     other constraint kinds (rank/min/one_of/prefix) are ignored in v1.
   * root ``del_max_depth`` -> root ``depth_budget``.
-  * ``iat``/``exp`` -> window (unix seconds; exp null -> unbounded).
+  * ``exp`` -> ``expires_at`` (unix seconds; null -> unbounded). ``issued_at`` is
+    the root token's ``iat`` on every edge, so D4 compares ``exp`` only: the
+    Delegation Token draft has no rule on ``iat`` order (DECISIONS D-030). Every
+    token must still carry a valid ``iat``.
   * ``evidence = {"kind":"signature","ref":"attenu:<jti>"}`` (DTs are JWS-signed).
   * purposes/data_classes: common-rule constants; redelegation=true.
 
@@ -187,7 +190,9 @@ def normalize(doc: Any) -> dict:
             raise NormalizeError(f"attenu: token {i} missing 'iat'")
         from . import unix_to_ts
 
-        issued_at = unix_to_ts(iat, field=f"attenu token {i} iat")
+        own_issued_at = unix_to_ts(iat, field=f"attenu token {i} iat")
+        if i == 0:
+            issued_at = own_issued_at  # carried by every edge (D-030)
         expires_at = None if exp is None else unix_to_ts(exp, field=f"attenu token {i} exp")
         resources, caps = _authority_from_payload(p, idx=i, draft02=draft02)
 

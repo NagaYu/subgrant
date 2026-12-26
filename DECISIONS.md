@@ -251,7 +251,8 @@ these fields a chain normalizes as before.
 before M1-M4). Two of the 19 agree on the verdict only. Rows and reasons:
 `bench/attenu_02/RESULTS.md`.
 
-**Found by this run and not fixed in it** (the first two were fixed later, D-029):
+**Found by this run and not fixed in it** (the first two were fixed later, D-029; the
+third is settled in D-030):
 - The normalizer keeps the last of two `max` constraints on one key, so a
   duplicate never reaches `graph.py`, which rejects duplicate cap names. A second,
   lower value can hide a widened first one.
@@ -293,3 +294,38 @@ shape, so its results do not change.
 M7 covers token payloads only. The outer document, `dgraph/1` files and the other
 source formats are still read by a parser that keeps the last of two repeated
 members.
+
+## D-030 · attenu-guard: `iat` order is not fed into D4
+Owner decision of **2026-12-26**, accepting the maintainer's answer in
+attenu-io/attenu-guard issue 47 to the question left open in D-028
+(https://github.com/attenu-io/attenu-guard/issues/47#issuecomment-8069828090).
+The Delegation Token draft has no rule on `iat` order and will keep it that way:
+- `par_hash` is the hash of the parent's signing input, so a child commits to the
+  exact bytes of one parent.
+- Where two issuers mint the tokens, comparing `iat` makes the verdict depend on
+  both of their clocks.
+- Rule 4 of Section 4.3 compares only `exp`.
+- Step 5 checks `nbf` and `exp` of every token against the current time, so a
+  child does not become usable before its parent.
+
+**M8 `issued_at`.** The attenu normalizer sets `issued_at` on every edge to the
+root token's `iat`. `dgraph/1` requires the field (D-003), and a chain-wide
+constant can neither create nor hide a finding. D4 on a Delegation Token chain
+therefore compares `exp` only. This covers -01 and -02 chains, as in D-029. Every
+token must still carry a valid `iat`, or the chain is an input error.
+
+**Unchanged.** D4, `graph.py`, `dgraph/1`, SPEC §3 and the other normalizers. The
+other formats have no equivalent of `par_hash`, so D4 keeps comparing the start
+of the window there.
+
+**Limits.** SubGrant checks neither `par_hash` nor the current time, and does not
+read `nbf`. The reasons above hold for a verifier that performs those checks;
+SubGrant's own result does not show that they were made. The `issued_at` of a
+non-root edge in the normalized graph is no longer that token's own `iat`.
+
+**Result on `bench/attenu_02/`:** 21 agree, 6 by-design, 12 mapping gap, 0 real
+disagreement (22, 5, 12 and 0 under D-029). One row changed:
+`reject_reissued_parent` now has no findings. It was rejected only because of the
+`iat` order; the reason attenu-guard gives is `par_hash_mismatch`, which SubGrant
+does not check, so the row is by-design. One agreement is still on the verdict
+only (`reject_unsafe_integer`).
